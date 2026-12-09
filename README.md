@@ -12,9 +12,14 @@ repository. If this repository is private, follow the
 [local installation steps](#local-installation).
 
 1. Open **Settings → Marketplace** and select **Add from link**.
-2. Connect GitHub if prompted. Enter
-   `https://github.com/hotkeeper/homeassistant-memodechets` and select **Add**.
-   If Marketplace asks for a type, choose **Integration**.
+2. Connect GitHub if prompted. Copy this repository URL into the link field:
+
+   ```text
+   https://github.com/hotkeeper/homeassistant-memodechets
+   ```
+
+   GitHub displays a copy button on the code block. Select **Add** after
+   entering the URL. If Marketplace asks for a type, choose **Integration**.
 3. Open **MEMODéchets** in Marketplace and select **Install**.
 4. Under **Settings → Devices & services**, select **Add integration** and
    search for **MEMODéchets**. Choose your municipality, zone, and collection
