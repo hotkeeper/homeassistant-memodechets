@@ -1,0 +1,66 @@
+name: Validate
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Validate repository and release metadata
+        id: metadata
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import re
+          import tomllib
+          from pathlib import Path
+
+          hacs = json.loads(Path("hacs.json").read_text(encoding="utf-8"))
+          if not isinstance(hacs.get("name"), str) or not hacs["name"].strip():
+              raise SystemExit("hacs.json must define a nonempty name.")
+          with Path("pyproject.toml").open("rb") as config:
+              tomllib.load(config)
+
+          component_dir = Path("custom_components")
+          ref = os.environ["GITHUB_REF"]
+          if ref.startswith("refs/tags/"):
+              version = ref.removeprefix("refs/tags/")
+              if re.fullmatch(r"\d+\.\d+\.\d+", version) is None:
+                  raise SystemExit("Release tags must use MAJOR.MINOR.PATCH.")
+              manifest_path = component_dir / "memodechets" / "manifest.json"
+              if not manifest_path.is_file():
+                  raise SystemExit("Release tags require an integration manifest.")
+              manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+              if manifest.get("version") != version:
+                  raise SystemExit("The tag must match the integration manifest version.")
+              changelog = Path("CHANGELOG.md").read_text(encoding="utf-8")
+              heading = rf"^## \[{re.escape(version)}\] - \d{{4}}-\d{{2}}-\d{{2}}$"
+              if re.search(heading, changelog, re.MULTILINE) is None:
+                  raise SystemExit("The release needs a dated changelog entry.")
+
+          if component_dir.is_dir():
+              with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as output:
+                  print("integration=true", file=output)
+          else:
+              print("Project skeleton. Hassfest and HACS checks start with the integration.")
+          PY
+      - name: Hassfest
+        if: steps.metadata.outputs.integration == 'true'
+        uses: home-assistant/actions/hassfest@master
+      - name: HACS validation
+        if: steps.metadata.outputs.integration == 'true'
+        uses: hacs/action@main
+        with:
+          category: integration
+          comment: "false"
