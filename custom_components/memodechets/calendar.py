@@ -8,7 +8,7 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.util import dt as dt_util
 
 from . import MemodechetsConfigEntry
-from .entity import MemodechetsEntity
+from .entity import MemodechetsEntity, async_add_collection_entities
 from .models import Collection, CollectionType
 
 
@@ -18,14 +18,11 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Add the combined calendar and one for each household collection type."""
-    async_add_entities(
-        [
-            MemodechetsCalendar(entry),
-            *(
-                MemodechetsCalendar(entry, collection_type)
-                for collection_type in entry.runtime_data.data.collection_types
-            ),
-        ]
+    async_add_collection_entities(
+        entry,
+        async_add_entities,
+        lambda collection_type: (MemodechetsCalendar(entry, collection_type),),
+        initial=(MemodechetsCalendar(entry),),
     )
 
 

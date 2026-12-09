@@ -2,8 +2,8 @@
 
 The Home Assistant domain is `memodechets`. Its schedule model and entity
 platforms live in `custom_components/memodechets/`, with tests in `tests/`.
-The installable manifest and config entry lifecycle depend on the provider
-contract.
+The integration manifest enables the Home Assistant config flow. The live
+connector uses the public website endpoints verified below for local use.
 
 | Module | Responsibility |
 | --- | --- |
@@ -59,7 +59,26 @@ linked page did not expose a calendar in the spot check.
 [Provider license terms](https://www.memodechets.ch/Licenceutilisateur)
 [MEMODéchets contact](https://www.memodechets.ch/Contact)
 
+A live connector smoke test on 2026-12-09 loaded 212 municipality groups
+and produced 8 household collection events for Givisiez in the requested
+window. Coverage depends on the dates published for each zone.
+
 Keep raw field names and annotation filtering in the provider adapter.
+Store the selected type 11 annotations in the zone's config entry as a list
+of strings. Setup will offer nonblank type 11 annotations from the selected
+zone, excluding known industrial cardboard. Preselect the verified household
+annotation when present. Pass the saved list
+as `paper_annotations` to `parse_schedule` for each refresh. Save excluded
+collection types as a list of numeric IDs and pass it as `excluded_type_ids`.
+The whole-type exclusion takes precedence over annotation selection. Both
+filters run before the schedule is shared by the combined calendar and the
+per-type calendars and sensors.
+
+The config flow and coordinators share a client backed by Home Assistant's
+managed HTTP session. The zone's published URL slug is the config-entry
+unique ID. Each refresh resolves the current schedule ID from the zone
+calendar page so the saved entry can follow a provider schedule change.
+
 Provide the schedule with stable household type keys and occurrence IDs.
 Derive occurrence IDs from a verified provider event ID or from fields that
 distinguish same-day collections. Supply supported types even when the
@@ -69,10 +88,15 @@ and their collection type key.
 
 ## Refresh and dates
 
-Each config entry manages its coordinator lifecycle. Make the first transient
-refresh failure retryable through Home Assistant. Treat a valid empty schedule
-as a successful snapshot. Route request and payload failures through the
-coordinator's update error state so all entities recover on the next success.
+Each config entry refreshes once a day. Each refresh makes two read-only
+requests and covers 30 days of history and up to a year of upcoming dates.
+Requests time out after 15 seconds. An HTTP 429 honors `Retry-After` across
+all zones for the instance, with a one-day fallback when the header is
+missing or invalid. A first-refresh failure uses Home Assistant's retry
+path. A valid empty schedule clears collection dates while keeping existing
+types available. The setup preview's included types are saved so they can
+also load during an empty period. Newly published types get their own
+entities on refresh.
 
 Use `Europe/Zurich` for countdown calculations and rollover. Keep collection
 dates as date-only all-day calendar events with an exclusive end date on the

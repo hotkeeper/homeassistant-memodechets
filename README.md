@@ -1,14 +1,22 @@
 # MEMODéchets for Home Assistant
 
-Planned custom integration for Swiss MEMODéchets waste collection schedules.
+Custom integration for Swiss MEMODéchets waste collection schedules.
 Choose a municipality and collection zone in Home Assistant to see upcoming
 household collections in read-only calendars and use next-date and countdown
 sensors in automations.
 
-The collection schedule model, calendars, and sensors are in development.
-Installation depends on confirming the MEMODéchets JSON API and completing
-the setup flow. Home Assistant 2026.11 is the initial Marketplace
-compatibility target.
+## Local installation
+
+1. Copy `custom_components/memodechets` into the `custom_components`
+   folder of your Home Assistant configuration.
+2. Restart Home Assistant 2026.11 or later. Under **Settings → Devices &
+   services**, select **Add integration** and search for **MEMODéchets**.
+3. Choose your municipality and collection zone, then select which
+   collection types to hide and which paper and cardboard annotations to include.
+
+The connector uses the public MEMODéchets calendar website and refreshes once
+a day per zone. Only locations with a supported public calendar page appear
+in setup. Provider confirmation and Marketplace publication are pending.
 
 ## Project links
 

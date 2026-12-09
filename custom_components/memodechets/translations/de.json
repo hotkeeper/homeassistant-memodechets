@@ -1,4 +1,37 @@
 {
+  "config": {
+    "step": {
+      "user": {
+        "title": "Gemeinde auswählen",
+        "data": {"municipality": "Gemeinde"},
+        "data_description": {"municipality": "Wähle die Gemeinde aus, die deinen Abfuhrkalender veröffentlicht."}
+      },
+      "zone": {
+        "title": "Abfuhrgebiet auswählen",
+        "data": {"zone": "Abfuhrgebiet"},
+        "data_description": {"zone": "Wähle das Abfuhrgebiet für deine Adresse aus."}
+      },
+      "filters": {
+        "title": "Anzuzeigende Abfuhren auswählen",
+        "data": {
+          "excluded_type_ids": "Auszublendende Abfuhrarten",
+          "paper_annotations": "Papier- und Kartonabfuhren anzeigen"
+        },
+        "data_description": {
+          "excluded_type_ids": "Ausgeblendete Abfuhrarten erscheinen in keinem Kalender und haben keine Sensoren.",
+          "paper_annotations": "Wähle die Hinweise aus, die in diesem Gebiet für Haushaltsabfuhren verwendet werden."
+        }
+      }
+    },
+    "error": {
+      "cannot_load_municipalities": "Die Gemeinden konnten nicht geladen werden. Versuche es erneut.",
+      "cannot_load_schedule": "Der Abfuhrkalender für dieses Gebiet konnte nicht geladen werden. Versuche es erneut."
+    },
+    "abort": {
+      "already_configured": "Dieses Abfuhrgebiet ist bereits eingerichtet.",
+      "no_municipalities": "Es sind keine Gemeinden mit einem Abfuhrgebiet verfügbar."
+    }
+  },
   "entity": {
     "calendar": {
       "all_collections": {"name": "Alle Abholtermine"},

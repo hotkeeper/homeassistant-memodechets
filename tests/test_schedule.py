@@ -39,6 +39,69 @@ def test_missing_annotation_keeps_ambiguous_paper_out() -> None:
     assert schedule.collections == ()
 
 
+def test_zone_can_select_its_own_paper_annotations() -> None:
+    """Match configured type 11 annotations and leave other types alone."""
+    paper = {
+        "title": "Papier und Karton",
+        "start": "2026-12-14 07:00:00Z",
+        "TypeDechetId": 11,
+    }
+    rows = [
+        {**paper, "annotation": "  Haushaltspapier "},
+        {**paper, "annotation": "Altpapier + Karton (Haushalte)"},
+        {**paper, "annotation": "Haushaltspapier (Sondertour)"},
+        {**paper, "annotation": "Papier ab Wohnhaus"},
+        {**paper, "annotation": "Kartonspezialabfuhr (Industrie + Gewerbe)"},
+        {**paper, "annotation": None},
+        {**paper, "title": "Hauskehricht", "TypeDechetId": 98},
+    ]
+    schedule = parse_schedule(
+        rows,
+        START,
+        END,
+        paper_annotations=[
+            "HAUSHALTSPAPIER",
+            "Papier ab  Wohnhaus",
+            "Kartonspezialabfuhr (Industrie + Gewerbe)",
+            " ",
+        ],
+    )
+
+    paper_descriptions = {
+        item.description for item in schedule.collections if item.type_key == "11"
+    }
+    assert paper_descriptions == {"Haushaltspapier", "Papier ab Wohnhaus"}
+    disabled = parse_schedule(rows, START, END, paper_annotations=[])
+    assert [item.type_key for item in disabled.collections] == ["98"]
+
+
+def test_zone_can_exclude_entire_collection_types() -> None:
+    """Exclude household refuse before constructing calendar and sensor inputs."""
+    refuse = {
+        "title": "Hauskehricht",
+        "TypeDechetId": 98,
+        "start": "2026-12-14 07:00:00Z",
+    }
+    rows = [
+        refuse,
+        {**refuse, "start": "2026-12-21 07:00:00Z"},
+        {
+            **refuse,
+            "title": "Papier und Karton",
+            "TypeDechetId": 11,
+            "annotation": "Altpapier + Karton (Haushalte)",
+        },
+        {**refuse, "title": "Grüngut", "TypeDechetId": 36},
+    ]
+    schedule = parse_schedule(rows, START, END, excluded_type_ids=[98])
+    assert {item.key for item in schedule.collection_types} == {"11", "36"}
+    assert {item.type_key for item in schedule.collections} == {"11", "36"}
+
+    without_paper = parse_schedule(rows, START, END, excluded_type_ids=[98, 11])
+    assert [item.key for item in without_paper.collection_types] == ["36"]
+    assert [item.type_key for item in without_paper.collections] == ["36"]
+
+
 def test_swiss_date_range_and_occurrence_identity() -> None:
     """Keep distinct same-day events and deduplicate equivalent timestamps."""
     item = {"title": "Waste", "TypeDechetId": 98, "start": "2026-11-29 23:00:00Z"}

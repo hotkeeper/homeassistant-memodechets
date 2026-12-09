@@ -1,7 +1,6 @@
 """Next collection dates and whole-day countdowns for each household type."""
 
 from datetime import date, datetime, time, timedelta
-from zoneinfo import ZoneInfo
 
 from homeassistant.components.sensor import (
     SensorDeviceClass,
@@ -15,10 +14,10 @@ from homeassistant.helpers.event import async_track_point_in_utc_time
 from homeassistant.util import dt as dt_util
 
 from . import MemodechetsConfigEntry
-from .entity import MemodechetsEntity
+from .const import SWISS_TIME_ZONE
+from .entity import MemodechetsEntity, async_add_collection_entities
 from .models import CollectionType
 
-SWISS_TIME_ZONE = ZoneInfo("Europe/Zurich")
 SENSOR_DESCRIPTIONS = (
     SensorEntityDescription(
         key="next_collection",
@@ -40,10 +39,13 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Add a date and countdown sensor for each household collection type."""
-    async_add_entities(
-        MemodechetsSensor(entry, collection_type, description)
-        for collection_type in entry.runtime_data.data.collection_types
-        for description in SENSOR_DESCRIPTIONS
+    async_add_collection_entities(
+        entry,
+        async_add_entities,
+        lambda collection_type: (
+            MemodechetsSensor(entry, collection_type, description)
+            for description in SENSOR_DESCRIPTIONS
+        ),
     )
 
 

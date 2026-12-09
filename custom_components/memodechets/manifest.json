@@ -1,0 +1,12 @@
+{
+  "domain": "memodechets",
+  "name": "MEMODéchets",
+  "codeowners": ["@hotkeeper"],
+  "config_flow": true,
+  "connectivity": ["cloud"],
+  "documentation": "https://github.com/hotkeeper/homeassistant-memodechets#readme",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/hotkeeper/homeassistant-memodechets/issues",
+  "version": "0.1.0"
+}

@@ -1,4 +1,37 @@
 {
+  "config": {
+    "step": {
+      "user": {
+        "title": "Sélectionner votre commune",
+        "data": {"municipality": "Commune"},
+        "data_description": {"municipality": "Choisissez la commune qui publie votre calendrier des collectes."}
+      },
+      "zone": {
+        "title": "Sélectionner votre zone de collecte",
+        "data": {"zone": "Zone de collecte"},
+        "data_description": {"zone": "Choisissez la zone qui dessert votre adresse."}
+      },
+      "filters": {
+        "title": "Choisir les collectes à afficher",
+        "data": {
+          "excluded_type_ids": "Types de collecte à masquer",
+          "paper_annotations": "Collectes de papier et de carton à inclure"
+        },
+        "data_description": {
+          "excluded_type_ids": "Les types masqués sont retirés des calendriers et des capteurs.",
+          "paper_annotations": "Choisissez les annotations utilisées pour les collectes ménagères dans cette zone."
+        }
+      }
+    },
+    "error": {
+      "cannot_load_municipalities": "Impossible de charger les communes. Réessayez.",
+      "cannot_load_schedule": "Impossible de charger le calendrier de cette zone. Réessayez."
+    },
+    "abort": {
+      "already_configured": "Cette zone de collecte est déjà configurée.",
+      "no_municipalities": "Aucune commune dotée d’une zone de collecte n’est disponible."
+    }
+  },
   "entity": {
     "calendar": {
       "all_collections": {"name": "Toutes les collectes"},

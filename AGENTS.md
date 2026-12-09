@@ -10,9 +10,10 @@ in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Verify the provider before implementing
 
-- Confirm the supported MEMODéchets JSON endpoints and automated access terms
-  from provider documentation or correspondence. Use representative,
-  authorized read-only responses to verify the contract.
+- Verify the public MEMODéchets routes with representative read-only
+  responses before using them for local development. Confirm provider
+  support, automated access terms, and rate limits from documentation or
+  correspondence before publishing.
 - Record the verified URLs, parameters, authentication, limits, schema, and
   observed error behavior in the architecture document. Verify municipality
   and zone identifiers, date coverage, and the exact annotation semantics for

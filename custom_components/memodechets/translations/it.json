@@ -1,4 +1,37 @@
 {
+  "config": {
+    "step": {
+      "user": {
+        "title": "Seleziona il tuo comune",
+        "data": {"municipality": "Comune"},
+        "data_description": {"municipality": "Scegli il comune che pubblica il tuo calendario delle raccolte."}
+      },
+      "zone": {
+        "title": "Seleziona la tua zona di raccolta",
+        "data": {"zone": "Zona di raccolta"},
+        "data_description": {"zone": "Scegli la zona che serve il tuo indirizzo."}
+      },
+      "filters": {
+        "title": "Scegli le raccolte da visualizzare",
+        "data": {
+          "excluded_type_ids": "Tipi di raccolta da nascondere",
+          "paper_annotations": "Raccolte di carta e cartone da includere"
+        },
+        "data_description": {
+          "excluded_type_ids": "I tipi nascosti vengono rimossi dai calendari e dai sensori.",
+          "paper_annotations": "Scegli le annotazioni utilizzate per le raccolte domestiche in questa zona."
+        }
+      }
+    },
+    "error": {
+      "cannot_load_municipalities": "Impossibile caricare i comuni. Riprova.",
+      "cannot_load_schedule": "Impossibile caricare il calendario per questa zona. Riprova."
+    },
+    "abort": {
+      "already_configured": "Questa zona di raccolta è già configurata.",
+      "no_municipalities": "Non ci sono comuni disponibili con una zona di raccolta."
+    }
+  },
   "entity": {
     "calendar": {
       "all_collections": {"name": "Tutte le raccolte"},

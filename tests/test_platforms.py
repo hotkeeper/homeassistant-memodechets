@@ -15,11 +15,12 @@ from pytest_homeassistant.common import (  # type: ignore[import-untyped]
     async_fire_time_changed,
 )
 
-from custom_components.memodechets import DOMAIN, MemodechetsConfigEntry
+from custom_components.memodechets import MemodechetsConfigEntry
 from custom_components.memodechets.calendar import (
     MemodechetsCalendar,
 )
 from custom_components.memodechets.calendar import async_setup_entry as setup_calendars
+from custom_components.memodechets.const import DOMAIN
 from custom_components.memodechets.models import Collection, CollectionType, Schedule
 from custom_components.memodechets.sensor import (
     SENSOR_DESCRIPTIONS,

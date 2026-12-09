@@ -1,4 +1,37 @@
 {
+  "config": {
+    "step": {
+      "user": {
+        "title": "Select your municipality",
+        "data": {"municipality": "Municipality"},
+        "data_description": {"municipality": "Choose the municipality that publishes your collection schedule."}
+      },
+      "zone": {
+        "title": "Select your collection zone",
+        "data": {"zone": "Collection zone"},
+        "data_description": {"zone": "Choose the zone that serves your address."}
+      },
+      "filters": {
+        "title": "Choose which collections to show",
+        "data": {
+          "excluded_type_ids": "Collection types to hide",
+          "paper_annotations": "Paper and cardboard collections to include"
+        },
+        "data_description": {
+          "excluded_type_ids": "Hidden types are removed from calendars and sensors.",
+          "paper_annotations": "Choose the annotations used for household collections in this zone."
+        }
+      }
+    },
+    "error": {
+      "cannot_load_municipalities": "Could not load municipalities. Try again.",
+      "cannot_load_schedule": "Could not load the collection schedule for this zone. Try again."
+    },
+    "abort": {
+      "already_configured": "This collection zone is already configured.",
+      "no_municipalities": "No municipalities with a collection zone are available."
+    }
+  },
   "entity": {
     "calendar": {
       "all_collections": {"name": "All collections"},
