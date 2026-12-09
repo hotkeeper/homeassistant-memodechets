@@ -1,8 +1,8 @@
 {
   "domain": "memodechets",
   "name": "MEMODéchets",
-  "codeowners": ["@hotkeeper"],
   "categories": ["local_services"],
+  "codeowners": ["@hotkeeper"],
   "config_flow": true,
   "connectivity": ["cloud"],
   "documentation": "https://github.com/hotkeeper/homeassistant-memodechets#readme",
