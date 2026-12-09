@@ -9,6 +9,8 @@ contract.
 | --- | --- |
 | `api.py` | Asynchronous municipality, zone, and schedule requests using the shared Home Assistant HTTP session. |
 | `models.py` | Store typed household collection records, deduplicate occurrences, and find the next collection. |
+| `locations.py` | Parse the French location index and extract schedule references from calendar pages. |
+| `schedule.py` | Parse German calendar JSON, classify annotated paper and cardboard, and normalize collection dates. |
 | `config_flow.py` | Guide municipality and zone selection, validate the resulting entry, and report setup errors. |
 | `coordinator.py` | Poll once per config entry and share a single normalized schedule across both platforms. |
 | `__init__.py` | Refresh before forwarding entry setup to the calendar and sensor platforms. Unload platforms and unsubscribe listeners on entry removal. |
@@ -35,10 +37,26 @@ For schedule `4167`, both paper and cardboard collection kinds have
 `Altpapier + Karton (Haushalte)` from
 `Kartonspezialabfuhr (Industrie + Gewerbe)`.
 
-The municipality and zone lookup, meaning and stability of `4167`, support
-for automated access, localization of annotations, date-boundary semantics,
-pagination, rate limits, and errors remain open. Current tests construct
-normalized records and cover downstream behavior.
+On 2026-12-09, the public site's autocomplete loaded `/FR/Cities.json`,
+an array of entries with `Name`, `Url`, and `MetaDatas`. Delémont's two
+zone entries have the same `MetaDatas` and different URLs. Each zone's
+calendar page configures its own schedule ID in FullCalendar (`4299` and
+`4300`). The Givisiez calendar points to `4178`.
+[Public municipality list](https://www.memodechets.ch/FR/Cities.json)
+[Delémont Zone 1 calendar](https://www.memodechets.ch/MemoDechets/Calendrier/Delemont-Zone-1-Ville-et-Bellerive)
+[Delémont Zone 2 calendar](https://www.memodechets.ch/MemoDechets/Calendrier/Delemont-Zone-2-Gare)
+
+The published license terms cover municipalities and waste operators.
+The site's robots file disallows `/admin/`. The material reviewed gives
+no explicit third-party polling terms or limits for the public JSON
+routes. Long-term identifier stability, localized annotations, date-boundary
+semantics, pagination, and the provider's error contract remain open.
+The offline fixture `tests/fixtures/tournees_de.json` contains representative
+public records for the two paper/cardboard annotations, organic waste, and
+a holiday. Location tests cover the observed `/MemoDechets/<slug>` entries.
+The index also contains `/Commune/<slug>` entries, such as Düdingen, whose
+linked page did not expose a calendar in the spot check.
+[Provider license terms](https://www.memodechets.ch/Licenceutilisateur)
 [MEMODéchets contact](https://www.memodechets.ch/Contact)
 
 Keep raw field names and annotation filtering in the provider adapter.

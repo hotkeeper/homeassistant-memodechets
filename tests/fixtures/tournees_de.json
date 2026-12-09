@@ -1,0 +1,30 @@
+[
+  {
+    "title": "Papier und Karton",
+    "start": "2026-12-02 07:00:00Z",
+    "TypeDechetId": 11,
+    "imageurl": "/Content/images/pictos/papier_et_carton.gif",
+    "annotation": "Kartonspezialabfuhr (Industrie + Gewerbe)"
+  },
+  {
+    "title": "Papier und Karton",
+    "start": "2026-12-14 07:00:00Z",
+    "TypeDechetId": 11,
+    "imageurl": "/Content/images/pictos/papier_et_carton.gif",
+    "annotation": "Altpapier + Karton (Haushalte)"
+  },
+  {
+    "title": "Grün- und kompostierbare Abfälle aus Haushalten",
+    "start": "2026-12-14 07:00:00Z",
+    "TypeDechetId": 36,
+    "imageurl": "/Content/images/pictos/compostables.gif",
+    "annotation": null
+  },
+  {
+    "title": "Neujahr",
+    "start": "2026-01-01 00:00:00Z",
+    "TypeDechetId": 0,
+    "imageurl": "",
+    "annotation": ""
+  }
+]
