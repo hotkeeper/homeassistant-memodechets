@@ -6,6 +6,11 @@
         "data": {"municipality": "Comune"},
         "data_description": {"municipality": "Scegli il comune che pubblica il tuo calendario delle raccolte."}
       },
+      "reconfigure": {
+        "title": "Riconfigura MEMODéchets",
+        "data": {"municipality": "Comune"},
+        "data_description": {"municipality": "Scegli il comune che pubblica il tuo calendario delle raccolte."}
+      },
       "zone": {
         "title": "Seleziona la tua zona di raccolta",
         "data": {"zone": "Zona di raccolta"},
@@ -24,6 +29,7 @@
       }
     },
     "error": {
+      "cannot_load_zones": "Impossibile caricare le zone di raccolta per questo comune. Riprova.",
       "cannot_load_municipalities": "Impossibile caricare i comuni. Riprova.",
       "cannot_load_schedule": "Impossibile caricare il calendario per questa zona. Riprova."
     },

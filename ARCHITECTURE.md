@@ -54,8 +54,34 @@ semantics, pagination, and the provider's error contract remain open.
 The offline fixture `tests/fixtures/tournees_de.json` contains representative
 public records for the two paper/cardboard annotations, organic waste, and
 a holiday. Location tests cover the observed `/MemoDechets/<slug>` entries.
-The index also contains `/Commune/<slug>` entries, such as Düdingen, whose
-linked page did not expose a calendar in the spot check.
+On 2026-12-09, the French index listed Düdingen as
+`{"Name":"Düdingen","Url":"/Commune/Dudingen","MetaDatas":"Dudingen 3186 Dudingen"}`.
+The unauthenticated municipality page returned HTTP 200 without query
+parameters. Its `commmune-zones` list links to four `/MemoDechets/<slug>`
+zone pages. Setup fetches that list only when the municipality is selected.
+An unknown municipality slug returned HTTP 404. A missing or empty zone list
+is reported on the municipality form and can be retried.
+[Düdingen municipality page](https://www.memodechets.ch/Commune/Dudingen)
+
+Each `/MemoDechets/Calendrier/<slug>` page returned HTTP 200 with its own
+FullCalendar schedule ID. The German `/Main/Tournees/<id>` requests for
+2026-11-30 through 2027-01-11 returned HTTP 200 JSON arrays for all four IDs.
+The Zone 3 response contained collection records dated from November 30 to
+January 5 and holiday records outside the requested window.
+
+| Published calendar | Zone slug | Schedule ID | Household type 11 annotation |
+| --- | --- | --- | --- |
+| Düdingen - Zone 2 | `Dudingen-Zone-2` | `4167` | `Altpapier + Karton (Haushalte)` |
+| Düdingen - Zone 3 | `Dudingen-Zone-3` | `4164` | `Altpapier und Karton (Haushalte)` |
+| Düdingen - Zone 4 | `Dudingen-Zone-4` | `4165` | `Altpapier und Karton (Haushalte)` |
+| Düdingen - Zonen 1 - 4 | `Dudingen-Zonen-1-4` | `4166` | `Altpapier + Karton (Haushalte)` |
+
+All four also returned `Kartonspezialabfuhr (Industrie + Gewerbe)` for type
+11. The sanitized fixtures `commune_dudingen.html` and
+`tournees_dudingen_zone_3_de.json` cover zone discovery and the household
+annotation variant.
+[Observed Zone 3 German schedule](https://www.memodechets.ch/Main/Tournees/4164?__Language__=DE&start=2026-11-30&end=2027-01-11)
+
 [Provider license terms](https://www.memodechets.ch/Licenceutilisateur)
 [MEMODéchets contact](https://www.memodechets.ch/Contact)
 
@@ -78,6 +104,10 @@ The config flow and coordinators share a client backed by Home Assistant's
 managed HTTP session. The zone's published URL slug is the config-entry
 unique ID. Each refresh resolves the current schedule ID from the zone
 calendar page so the saved entry can follow a provider schedule change.
+Home Assistant's reconfigure flow reuses zone validation and reloads the
+existing entry after saving the new selection. The same zone retains its
+entity identifiers. Changing zones selects the new zone's entity identifiers.
+[Home Assistant 2026.11 config-entry API](https://github.com/home-assistant/core/blob/2026.11.0/homeassistant/config_entries.py)
 
 Provide the schedule with stable household type keys and occurrence IDs.
 Derive occurrence IDs from a verified provider event ID or from fields that

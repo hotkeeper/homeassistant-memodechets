@@ -5,6 +5,7 @@ import pytest
 from custom_components.memodechets.locations import (
     LocationFormatError,
     parse_locations,
+    parse_municipality_zones,
     parse_schedule_id,
 )
 
@@ -37,8 +38,10 @@ def test_group_zones_and_keep_provider_names() -> None:
     )
     assert [municipality.name for municipality in municipalities] == [
         "Delémont",
+        "Düdingen",
         "Givisiez",
     ]
+    assert municipalities[1].page_path == "/Commune/Dudingen"
     assert [zone.name for zone in municipalities[0].zones] == [
         "Delémont - Zone 1 - Ville et Bellerive",
         "Delémont - Zone 2 - Gare",
@@ -47,6 +50,12 @@ def test_group_zones_and_keep_provider_names() -> None:
         municipalities[0].zones[1].calendar_path
         == "/MemoDechets/Calendrier/Delemont-Zone-2-Gare"
     )
+
+
+def test_municipality_without_zone_links() -> None:
+    """Do not treat unrelated navigation links as collection zones."""
+    with pytest.raises(LocationFormatError):
+        parse_municipality_zones('<a href="/MemoDechets/Givisiez">Givisiez</a>')
 
 
 @pytest.mark.parametrize("payload", [{}, [None], [{"Name": "Delémont"}]])

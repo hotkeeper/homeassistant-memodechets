@@ -1,0 +1,14 @@
+[
+  {
+    "title": "Papier und Karton",
+    "start": "2026-12-02 07:00:00Z",
+    "TypeDechetId": 11,
+    "annotation": "Kartonspezialabfuhr (Industrie + Gewerbe)"
+  },
+  {
+    "title": "Papier und Karton",
+    "start": "2026-12-14 07:00:00Z",
+    "TypeDechetId": 11,
+    "annotation": "Altpapier und Karton (Haushalte)"
+  }
+]

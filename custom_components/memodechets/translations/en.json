@@ -6,6 +6,11 @@
         "data": {"municipality": "Municipality"},
         "data_description": {"municipality": "Choose the municipality that publishes your collection schedule."}
       },
+      "reconfigure": {
+        "title": "Reconfigure MEMODéchets",
+        "data": {"municipality": "Municipality"},
+        "data_description": {"municipality": "Choose the municipality that publishes your collection schedule."}
+      },
       "zone": {
         "title": "Select your collection zone",
         "data": {"zone": "Collection zone"},
@@ -24,6 +29,7 @@
       }
     },
     "error": {
+      "cannot_load_zones": "Could not load collection zones for this municipality. Try again.",
       "cannot_load_municipalities": "Could not load municipalities. Try again.",
       "cannot_load_schedule": "Could not load the collection schedule for this zone. Try again."
     },

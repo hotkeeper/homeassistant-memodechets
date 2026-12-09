@@ -14,7 +14,13 @@ from homeassistant.util import dt as dt_util
 from homeassistant.util.hass_dict import HassKey
 
 from .const import DOMAIN, SWISS_TIME_ZONE
-from .locations import Municipality, Zone, parse_locations, parse_schedule_id
+from .locations import (
+    Municipality,
+    Zone,
+    parse_locations,
+    parse_municipality_zones,
+    parse_schedule_id,
+)
 
 _BASE_URL = "https://www.memodechets.ch"
 _TIMEOUT = ClientTimeout(total=15)
@@ -43,6 +49,11 @@ class MemodechetsClient:
         async with self._request("/FR/Cities.json", "application/json") as response:
             payload: object = await response.json()
         return parse_locations(payload)
+
+    async def async_zones(self, page_path: str) -> tuple[Zone, ...]:
+        """Fetch the zones linked from the selected municipality page."""
+        async with self._request(page_path, "text/html") as response:
+            return parse_municipality_zones(await response.text())
 
     async def async_schedule_preview(self, zone: Zone) -> object:
         """Fetch the zone's currently published schedule for the setup form."""

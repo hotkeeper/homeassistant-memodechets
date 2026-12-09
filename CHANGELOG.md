@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- Show Düdingen and its published collection zones in setup, and preselect
+  the household paper annotation used in zones 3 and 4.
+- Add Reconfigure to change a configured entry's municipality, zone, or
+  collection filters.
 - Connect the Home Assistant municipality, zone, and filter setup screens to
   the public MEMODéchets feed and refresh each configured zone daily.
 - Support a per-zone list of paper and cardboard annotations in the schedule

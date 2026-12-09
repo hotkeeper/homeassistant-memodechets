@@ -40,6 +40,17 @@ The connector uses the public MEMODéchets calendar website and refreshes once
 a day per zone. Only locations with a supported public calendar page appear
 in setup. Provider confirmation and a Marketplace catalog listing are pending.
 
+## Change your municipality, zone, or filters
+
+In **Settings → Devices & services → MEMODéchets**, open the three-dot menu
+for your configured entry and select **Reconfigure**. For Düdingen, choose
+**Düdingen** first, then select the calendar that serves your address. The
+provider lists **Zone 2**, **Zone 3**, **Zone 4**, and **Zonen 1 - 4**.
+[Düdingen's published zone list](https://www.memodechets.ch/Commune/Dudingen)
+
+Switching zones changes the zone-specific entities. Review any automations
+that reference the previous zone's entities.
+
 ## Project links
 
 - [Requirements](REQUIREMENTS.md)

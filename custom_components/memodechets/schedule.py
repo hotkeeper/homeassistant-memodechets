@@ -10,7 +10,10 @@ from .const import SWISS_TIME_ZONE
 from .models import Collection, CollectionType, Schedule
 
 PAPER_AND_CARDBOARD = 11
-DEFAULT_PAPER_ANNOTATIONS = ("Altpapier + Karton (Haushalte)",)
+DEFAULT_PAPER_ANNOTATIONS = (
+    "Altpapier + Karton (Haushalte)",
+    "Altpapier und Karton (Haushalte)",
+)
 _UNSELECTABLE_PAPER = frozenset({"", "kartonspezialabfuhr (industrie + gewerbe)"})
 
 

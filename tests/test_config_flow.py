@@ -7,7 +7,11 @@ from unittest.mock import AsyncMock, Mock
 
 import probatio
 import pytest
-from homeassistant.config_entries import SOURCE_USER, ConfigFlowResult
+from homeassistant.config_entries import (
+    SOURCE_RECONFIGURE,
+    SOURCE_USER,
+    ConfigFlowResult,
+)
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from pytest_homeassistant.common import (  # type: ignore[import-untyped]
@@ -133,6 +137,70 @@ async def test_already_configured(hass: HomeAssistant, source: Mock) -> None:
     )
     assert result["type"] is FlowResultType.ABORT
     assert result["reason"] == "already_configured"
+    source.async_schedule_preview.assert_not_called()
+
+
+@pytest.mark.parametrize("target", [ZONE, OTHER_ZONE])
+async def test_reconfigure(hass: HomeAssistant, source: Mock, target: Zone) -> None:
+    """Update the existing entry for either the current zone or a new municipality."""
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        unique_id=ZONE.slug,
+        data={
+            CONF_MUNICIPALITY: "Delémont",
+            CONF_ZONE: ZONE.slug,
+            CONF_EXCLUDED_TYPE_IDS: [98],
+            CONF_PAPER_ANNOTATIONS: [],
+        },
+    )
+    entry.add_to_hass(hass)
+    flow = hass.config_entries.flow
+    step = await flow.async_init(
+        DOMAIN, context={"source": SOURCE_RECONFIGURE, "entry_id": entry.entry_id}
+    )
+    assert step["step_id"] == "reconfigure"
+    step = await flow.async_configure(
+        step["flow_id"], {CONF_MUNICIPALITY: "0" if target == ZONE else "1"}
+    )
+    assert step["step_id"] == "zone"
+    step = await flow.async_configure(step["flow_id"], {CONF_ZONE: target.slug})
+    assert step["step_id"] == "filters"
+    schema = step["data_schema"]
+    assert schema is not None
+    assert schema({}) == {
+        CONF_EXCLUDED_TYPE_IDS: ["98"] if target == ZONE else [],
+        CONF_PAPER_ANNOTATIONS: [] if target == ZONE else [PAPER],
+    }
+    result = await flow.async_configure(
+        step["flow_id"],
+        {CONF_EXCLUDED_TYPE_IDS: ["36"], CONF_PAPER_ANNOTATIONS: [PAPER]},
+    )
+    await hass.async_block_till_done()
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "reconfigure_successful"
+    assert hass.config_entries.async_entries(DOMAIN) == [entry]
+    assert entry.unique_id == entry.data[CONF_ZONE] == target.slug
+    assert entry.title == target.name
+    assert entry.data[CONF_EXCLUDED_TYPE_IDS] == [36]
+    source.async_schedule_preview.assert_awaited_once_with(target)
+
+
+async def test_reconfigure_rejects_another_entry(
+    hass: HomeAssistant, source: Mock
+) -> None:
+    """Keep both entries intact when the new zone is already configured."""
+    entry = MockConfigEntry(domain=DOMAIN, unique_id=ZONE.slug)
+    entry.add_to_hass(hass)
+    MockConfigEntry(domain=DOMAIN, unique_id=OTHER_ZONE.slug).add_to_hass(hass)
+    flow = hass.config_entries.flow
+    step = await flow.async_init(
+        DOMAIN, context={"source": SOURCE_RECONFIGURE, "entry_id": entry.entry_id}
+    )
+    step = await flow.async_configure(step["flow_id"], {CONF_MUNICIPALITY: "1"})
+    result = await flow.async_configure(step["flow_id"], {CONF_ZONE: OTHER_ZONE.slug})
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "already_configured"
+    assert entry.unique_id == ZONE.slug
     source.async_schedule_preview.assert_not_called()
 
 

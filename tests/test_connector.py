@@ -10,6 +10,7 @@ from homeassistant.config_entries import SOURCE_USER, ConfigEntryState
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.selector import SelectSelector
 from pytest_homeassistant.test_util.aiohttp import (  # type: ignore[import-untyped]
     AiohttpClientMocker,
 )
@@ -19,6 +20,7 @@ from custom_components.memodechets.api import ApiError, get_client, schedule_win
 from custom_components.memodechets.const import (
     CONF_EXCLUDED_TYPE_IDS,
     CONF_MUNICIPALITY,
+    CONF_PAPER_ANNOTATIONS,
     CONF_ZONE,
     DOMAIN,
 )
@@ -131,6 +133,71 @@ async def test_live_setup_refresh_and_unload(
     assert (state := hass.states.get(date_entity)) is not None
     assert state.state == "unknown"
     assert not state.attributes.get("restored", False)
+    assert await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_setup_dudingen(
+    hass: HomeAssistant,
+    aioclient_mock: AiohttpClientMocker,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    """Follow the Düdingen landing page and set up a published zone."""
+    freezer.move_to(datetime(2026, 12, 9, 12, tzinfo=UTC))
+    fixtures = Path(__file__).parent / "fixtures"
+    aioclient_mock.get(
+        BASE + "/FR/Cities.json",
+        json=[
+            {
+                "Name": "Düdingen",
+                "Url": "/Commune/Dudingen",
+                "MetaDatas": "Dudingen 3186 Dudingen",
+            }
+        ],
+    )
+    municipality_url = BASE + "/Commune/Dudingen"
+    aioclient_mock.get(municipality_url, status=503)
+    flow = hass.config_entries.flow
+    step = await flow.async_init(DOMAIN, context={"source": SOURCE_USER})
+    assert len(aioclient_mock.mock_calls) == 1
+    step = await flow.async_configure(step["flow_id"], {CONF_MUNICIPALITY: "0"})
+    assert step["errors"] == {"base": "cannot_load_zones"}
+
+    aioclient_mock.clear_requests()
+    aioclient_mock.get(
+        municipality_url, text=(fixtures / "commune_dudingen.html").read_text()
+    )
+    aioclient_mock.get(
+        BASE + "/MemoDechets/Calendrier/Dudingen-Zone-3",
+        text=CALENDAR_HTML.replace("4178", "4164"),
+    )
+    aioclient_mock.get(
+        _schedule_url(*schedule_window(), schedule_id="4164"),
+        json=json.loads((fixtures / "tournees_dudingen_zone_3_de.json").read_text()),
+    )
+    step = await flow.async_configure(step["flow_id"], {CONF_MUNICIPALITY: "0"})
+    assert step["step_id"] == "zone"
+    schema = step["data_schema"]
+    assert schema is not None
+    selector = next(iter(schema.schema.values()))
+    assert isinstance(selector, SelectSelector)
+    assert selector.config["options"] == [
+        {"value": "Dudingen-Zone-2", "label": "Düdingen - Zone 2"},
+        {"value": "Dudingen-Zone-3", "label": "Düdingen - Zone 3"},
+        {"value": "Dudingen-Zone-4", "label": "Düdingen - Zone 4"},
+        {"value": "Dudingen-Zonen-1-4", "label": "Düdingen - Zonen 1 - 4"},
+    ]
+    step = await flow.async_configure(step["flow_id"], {CONF_ZONE: "Dudingen-Zone-3"})
+    assert step["step_id"] == "filters"
+    result = await flow.async_configure(step["flow_id"], {})
+    await hass.async_block_till_done()
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    entry = result["result"]
+    assert entry.state is ConfigEntryState.LOADED
+    assert entry.data[CONF_MUNICIPALITY] == "Düdingen"
+    assert entry.data[CONF_PAPER_ANNOTATIONS] == ["Altpapier und Karton (Haushalte)"]
+    assert [event.day for event in entry.runtime_data.data.collections] == [
+        date(2026, 12, 14)
+    ]
     assert await hass.config_entries.async_unload(entry.entry_id)
 
 
