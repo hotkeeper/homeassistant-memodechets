@@ -1,12 +1,14 @@
 # Architecture
 
-The planned Home Assistant domain is `memodechets`. Installable files will
-live in `custom_components/memodechets/`, with tests in `tests/`.
+The Home Assistant domain is `memodechets`. Its schedule model and entity
+platforms live in `custom_components/memodechets/`, with tests in `tests/`.
+The installable manifest and config entry lifecycle depend on the provider
+contract.
 
 | Module | Responsibility |
 | --- | --- |
 | `api.py` | Asynchronous municipality, zone, and schedule requests using the shared Home Assistant HTTP session. |
-| `models.py` | Normalize validated responses to typed collection records and classify paper and cardboard using verified annotations. |
+| `models.py` | Store typed household collection records, deduplicate occurrences, and find the next collection. |
 | `config_flow.py` | Guide municipality and zone selection, validate the resulting entry, and report setup errors. |
 | `coordinator.py` | Poll once per config entry and share a single normalized schedule across both platforms. |
 | `__init__.py` | Refresh before forwarding entry setup to the calendar and sensor platforms. Unload platforms and unsubscribe listeners on entry removal. |
@@ -16,18 +18,36 @@ live in `custom_components/memodechets/`, with tests in `tests/`.
 
 ## Provider contract
 
-Endpoint URLs, supported automated access, authentication, identifiers,
-pagination, rate limits, date coverage, error responses, and annotation values
-are pending verification. Record the provider source, verification date, and
-fixture coverage here before implementing the API client or classification
-rules. The public site is the starting point for provider documentation or
-contact. [MEMODéchets](https://www.memodechets.ch/)
+On 2026-12-09, an unauthenticated GET to `/Main/Tournees/4167` with
+`__Language__=DE`, `start=2026-11-30`, and `end=2027-01-11` returned
+HTTP 200 and a JSON array. The same date range returned JSON with and
+without the browser's `_` query parameter.
+[Observed schedule request](https://www.memodechets.ch/Main/Tournees/4167?__Language__=DE&start=2026-11-30&end=2027-01-11)
 
-Keep raw field names within the API and normalization layers. Normalize
-collection types to stable internal keys. Use a verified provider event ID
-for deduplication when available, or a composite of verified fields that
-preserves distinct same-day collections. Derive config-entry and entity
-identities from stable municipality, zone, and collection type identifiers.
+The observed records have `title`, `start`, `TypeDechetId`, `imageurl`,
+and `annotation` fields. The `start` values have a UTC suffix and use a
+space between the date and time. An annotation can be text, an empty string,
+or null. The response includes holiday entries with `TypeDechetId: 0`,
+including dates outside the requested range.
+
+For schedule `4167`, both paper and cardboard collection kinds have
+`TypeDechetId: 11` and the same title. The German annotation distinguishes
+`Altpapier + Karton (Haushalte)` from
+`Kartonspezialabfuhr (Industrie + Gewerbe)`.
+
+The municipality and zone lookup, meaning and stability of `4167`, support
+for automated access, localization of annotations, date-boundary semantics,
+pagination, rate limits, and errors remain open. Current tests construct
+normalized records and cover downstream behavior.
+[MEMODéchets contact](https://www.memodechets.ch/Contact)
+
+Keep raw field names and annotation filtering in the provider adapter.
+Provide the schedule with stable household type keys and occurrence IDs.
+Derive occurrence IDs from a verified provider event ID or from fields that
+distinguish same-day collections. Supply supported types even when the
+schedule has no dates for them. Derive config-entry identities from stable
+municipality and zone identifiers. Entity identities use the entry unique ID
+and their collection type key.
 
 ## Refresh and dates
 
@@ -36,11 +56,12 @@ refresh failure retryable through Home Assistant. Treat a valid empty schedule
 as a successful snapshot. Route request and payload failures through the
 coordinator's update error state so all entities recover on the next success.
 
-Use `Europe/Zurich` for Swiss collection dates and the countdown rollover.
-Model all-day events as a start date and an exclusive end date on the
-following day. Honor Home Assistant's requested calendar range using event
-overlap. A midnight sensor update reads the existing snapshot and makes no
-provider request. Release the midnight listener when its entity is removed.
+Use `Europe/Zurich` for countdown calculations and rollover. Keep collection
+dates as date-only all-day calendar events with an exclusive end date on the
+following day. Home Assistant interprets the calendar's all-day boundaries in
+its configured timezone. A Swiss midnight sensor update reads the existing
+snapshot without polling and its listener is cancelled when the entity is
+removed.
 
 ## Packaging
 

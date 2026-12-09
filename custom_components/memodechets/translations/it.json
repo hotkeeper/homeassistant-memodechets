@@ -1,0 +1,12 @@
+{
+  "entity": {
+    "calendar": {
+      "all_collections": {"name": "Tutte le raccolte"},
+      "collection_type": {"name": "Raccolte ({collection})"}
+    },
+    "sensor": {
+      "next_collection": {"name": "Prossima raccolta ({collection})"},
+      "days_until_collection": {"name": "Giorni alla raccolta ({collection})"}
+    }
+  }
+}

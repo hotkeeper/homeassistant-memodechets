@@ -1,0 +1,12 @@
+{
+  "entity": {
+    "calendar": {
+      "all_collections": {"name": "Alle Abholtermine"},
+      "collection_type": {"name": "Abholtermine ({collection})"}
+    },
+    "sensor": {
+      "next_collection": {"name": "Nächster Abholtermin ({collection})"},
+      "days_until_collection": {"name": "Tage bis zur Abholung ({collection})"}
+    }
+  }
+}

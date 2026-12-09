@@ -14,6 +14,7 @@ select = ["ASYNC", "B", "E", "F", "I", "UP"]
 
 [tool.mypy]
 python_version = "3.14"
+explicit_package_bases = true
 strict = true
 
 [tool.pytest.ini_options]

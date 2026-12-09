@@ -32,13 +32,12 @@ jobs:
           with Path("pyproject.toml").open("rb") as config:
               tomllib.load(config)
 
-          component_dir = Path("custom_components")
+          manifest_path = Path("custom_components/memodechets/manifest.json")
           ref = os.environ["GITHUB_REF"]
           if ref.startswith("refs/tags/"):
               version = ref.removeprefix("refs/tags/")
               if re.fullmatch(r"\d+\.\d+\.\d+", version) is None:
                   raise SystemExit("Release tags must use MAJOR.MINOR.PATCH.")
-              manifest_path = component_dir / "memodechets" / "manifest.json"
               if not manifest_path.is_file():
                   raise SystemExit("Release tags require an integration manifest.")
               manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
@@ -49,11 +48,11 @@ jobs:
               if re.search(heading, changelog, re.MULTILINE) is None:
                   raise SystemExit("The release needs a dated changelog entry.")
 
-          if component_dir.is_dir():
+          if manifest_path.is_file():
               with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as output:
                   print("integration=true", file=output)
           else:
-              print("Project skeleton. Hassfest and HACS checks start with the integration.")
+              print("Hassfest and HACS checks start once the integration has a manifest.")
           PY
       - name: Hassfest
         if: steps.metadata.outputs.integration == 'true'
