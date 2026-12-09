@@ -5,6 +5,23 @@ Choose a municipality and collection zone in Home Assistant to see upcoming
 household collections in read-only calendars and use next-date and countdown
 sensors in automations.
 
+## Install through Home Assistant Marketplace
+
+This method requires Home Assistant 2026.11 or later and a public GitHub
+repository. If this repository is private, follow the
+[local installation steps](#local-installation).
+
+1. Open **Settings → Marketplace** and select **Add from link**.
+2. Connect GitHub if prompted. Enter
+   `https://github.com/hotkeeper/homeassistant-memodechets` and select **Add**.
+   If Marketplace asks for a type, choose **Integration**.
+3. Open **MEMODéchets** in Marketplace and select **Install**.
+4. Under **Settings → Devices & services**, select **Add integration** and
+   search for **MEMODéchets**. Choose your municipality, zone, and collection
+   filters.
+
+[Marketplace custom repository documentation](https://www.home-assistant.io/integrations/marketplace/#custom-repositories)
+
 ## Local installation
 
 1. Copy `custom_components/memodechets` into the `custom_components`
@@ -16,7 +33,7 @@ sensors in automations.
 
 The connector uses the public MEMODéchets calendar website and refreshes once
 a day per zone. Only locations with a supported public calendar page appear
-in setup. Provider confirmation and Marketplace publication are pending.
+in setup. Provider confirmation and a Marketplace catalog listing are pending.
 
 ## Project links
 
